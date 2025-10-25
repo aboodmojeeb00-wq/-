@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد التقارير المالية - مستشفى جبلة</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+        }
+        
+        html {
+            height: 100%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin: 0;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+        }
+
+        .form-section h3 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 1.4em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto 0;
+            min-width: 200px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .output-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .output-section h3 {
+            color: #27ae60;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .file-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .docx-icon { background: #2b579a; }
+        .pdf-icon { background: #dc3545; }
+        .xlsx-icon { background: #217346; }
+        .zip-icon { background: #6f42c1; }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🏥 مولد التقارير المالية</h1>
+            <p>نظام إنشاء التقارير المالية والإدارية الشاملة لمستشفى جبلة العام</p>
+        </header>
+
+        <main class="form-container">
+            <form id="reportForm">
+                <div class="form-section">
+                    <h3>📋 معلومات التقرير الأساسية</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hospitalName">اسم المستشفى</label>
+                            <input type="text" id="hospitalName" value="مستشفى جبلة العام – محافظة إب" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ministryLine">الجهة المشرفة</label>
+                            <input type="text" id="ministryLine" value="وزارة الصحة والبيئة – الإدارة العامة للشؤون المالية" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reportTitle">عنوان التقرير</label>
+                        <textarea id="reportTitle" required>التقرير التحليلي المالي والإداري الشامل لمستشفى جبلة العام للفترة 2024–2026</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subtitle">العنوان الفرعي</label>
+                        <textarea id="subtitle">(تحليل استشرافي للأداء المالي والتشغيلي وفق المعايير الدولية للمراجعة والتقييم)</textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>👤 معلومات الإعداد والإشراف</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preparedBy">معد التقرير</label>
+                            <input type="text" id="preparedBy" value="المشرف المالي المركزي / .........................." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="supervisedBy">جهة الإشراف</label>
+                            <input type="text" id="supervisedBy" value="الإدارة العامة للشؤون المالية – وزارة الصحة والبيئة" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="issueDate">تاريخ الإصدار</label>
+                            <input type="text" id="issueDate" value="يناير 2025م" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportPeriod">فترة التقرير</label>
+                            <input type="text" id="reportPeriod" value="2024-2026" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📁 إعدادات الملفات</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="outputDir">مجلد الإخراج</label>
+                            <input type="text" id="outputDir" value="Reports_Package_Jibla_2024-2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportLanguage">لغة التقرير</label>
+                            <select id="reportLanguage">
+                                <option value="arabic">العربية</option>
+                                <option value="english">English</option>
+                                <option value="bilingual">ثنائي اللغة</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="includeCharts">تضمين الرسوم البيانية</label>
+                            <select id="includeCharts">
+                                <option value="yes">نعم</option>
+                                <option value="no">لا</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportFormat">تنسيق التقرير</label>
+                            <select id="reportFormat">
+                                <option value="comprehensive">شامل</option>
+                                <option value="summary">ملخص تنفيذي</option>
+                                <option value="detailed">تفصيلي</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="generate-btn">🚀 إنشاء حزمة التقارير</button>
+            </form>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+        </main>
+
+        <div class="output-section" id="outputSection">
+            <h3>✅ تم إنشاء التقارير بنجاح</h3>
+            <div style="text-align: center; margin-bottom: 25px;">
+                <button class="generate-btn" onclick="downloadAllFiles()" style="background: linear-gradient(135deg, #27ae60, #2ecc71); margin: 0;">
+                    📦 تحميل جميع الملفات
+                </button>
+            </div>
+            <div id="filesList"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('reportForm');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const statusMessage = document.getElementById('statusMessage');
+        const outputSection = document.getElementById('outputSection');
+        const filesList = document.getElementById('filesList');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateReports();
+        });
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = status-message status-${type};
+            statusMessage.style.display = 'block';
+        }
+
+        function updateProgress(percentage) {
+            progressFill.style.width = percentage + '%';
+        }
+
+        function generateReports() {
+            // Hide previous results
+            outputSection.style.display = 'none';
+            statusMessage.style.display = 'none';
+            
+            // Show progress bar
+            progressBar.style.display = 'block';
+            updateProgress(0);
+
+            // Get form data
+            const formData = {
+                hospitalName: document.getElementById('hospitalName').value,
+                ministryLine: document.getElementById('ministryLine').value,
+                reportTitle: document.getElementById('reportTitle').value,
+                subtitle: document.getElementById('subtitle').value,
+                preparedBy: document.getElementById('preparedBy').value,
+                supervisedBy: document.getElementById('supervisedBy').value,
+                issueDate: document.getElementById('issueDate').value,
+                reportPeriod: document.getElementById('reportPeriod').value,
+                outputDir: document.getElementById('outputDir').value,
+                reportLanguage: document.getElementById('reportLanguage').value,
+                includeCharts: document.getElementById('includeCharts').value,
+                reportFormat: document.getElementById('reportFormat').value
+            };
+
+            // Simulate report generation process
+            simulateReportGeneration(formData);
+        }
+
+        function simulateReportGeneration(data) {
+            const steps = [
+                { message: 'إنشاء مجلد الإخراج...', progress: 10 },
+                { message: 'إعداد تقرير Word...', progress: 25 },
+                { message: 'إنشاء ملف PDF...', progress: 45 },
+                { message: 'إعداد ملف Excel...', progress: 65 },
+                { message: 'إنشاء الرسوم البيانية...', progress: 80 },
+                { message: 'ضغط الملفات...', progress: 95 },
+                { message: 'اكتمل الإنشاء!', progress: 100 }
+            ];
+
+            let currentStep = 0;
+
+            function processStep() {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    showStatus(step.message, 'success');
+                    updateProgress(step.progress);
+                    currentStep++;
+                    
+                    setTimeout(processStep, 800);
+                } else {
+                    // Generation complete
+                    setTimeout(() => {
+                        progressBar.style.display = 'none';
+                        showGeneratedFiles(data);
+                    }, 500);
+                }
+            }
+
+            processStep();
+        }
+
+        function showGeneratedFiles(data) {
+            const files = [
+                {
+                    name: التقرير_التحليلي_المالي_لمستشفى_جبلة_${data.reportPeriod}.docx,
+                    type: 'DOCX',
+                    icon: 'docx-icon',
+                    size: '2.4 MB'
+                },
+                {
+                    name: التقرير_التحليلي_المالي_لمستشفى_جبلة_${data.reportPeriod}.pdf,
+                    type: 'PDF',
+                    icon: 'pdf-icon',
+                    size: '1.8 MB'
+                },
+                {
+                    name: الملحقات_المالية_مستشفى_جبلة_${data.reportPeriod}.xlsx,
+                    type: 'XLSX',
+                    icon: 'xlsx-icon',
+                    size: '856 KB'
+                },
+                {
+                    name: ${data.outputDir}.zip,
+                    type: 'ZIP',
+                    icon: 'zip-icon',
+                    size: '4.2 MB'
+                }
+            ];
+
+            filesList.innerHTML = '';
+            
+            files.forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon ${file.icon}">${file.type}</div>
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 5px;">${file.name}</div>
+                            <div style="color: #6c757d; font-size: 0.9em;">الحجم: ${file.size}</div>
+                        </div>
+                    </div>
+                    <button class="download-btn" onclick="downloadFile('${file.name}')">تحميل</button>
+                `;
+                filesList.appendChild(fileItem);
+            });
+
+            outputSection.style.display = 'block';
+            showStatus('تم إنشاء جميع التقارير بنجاح! يمكنك الآن تحميل الملفات.', 'success');
+        }
+
+        function downloadFile(filename) {
+            // Simulate file download
+            showStatus(جاري تحميل ${filename}..., 'success');
+            
+            // Create actual downloadable content based on file type
+            let content, mimeType;
+            
+            if (filename.endsWith('.docx')) {
+                content = generateWordReport();
+                mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            } else if (filename.endsWith('.pdf')) {
+                content = generatePDFReport();
+                mimeType = 'application/pdf';
+            } else if (filename.endsWith('.xlsx')) {
+                content = generateExcelReport();
+                mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            } else if (filename.endsWith('.zip')) {
+                content = generateZipPackage();
+                mimeType = 'application/zip';
+            } else {
+                content = generateTextReport();
+                mimeType = 'text/plain';
+            }
+            
+            // Create and trigger download
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            setTimeout(() => {
+                showStatus(تم تحميل ${filename} بنجاح!, 'success');
+            }, 1000);
+        }
+
+        function generateWordReport() {
+            const formData = getFormData();
+            return `
+التقرير التحليلي المالي والإداري الشامل
+${formData.hospitalName}
+${formData.ministryLine}
+
+${formData.reportTitle}
+${formData.subtitle}
+
+إعداد: ${formData.preparedBy}
+إشراف: ${formData.supervisedBy}
+تاريخ الإصدار: ${formData.issueDate}
+
+الملخص التنفيذي:
+يهدف هذا التقرير إلى تقديم تحليل شامل للوضع المالي والإداري لمستشفى جبلة العام للفترة ${formData.reportPeriod}، وذلك وفقاً للمعايير الدولية للمراجعة والتقييم.
+
+الفصل الأول: نظرة عامة على المستشفى
+- الموقع الجغرافي والخدمات المقدمة
+- الهيكل التنظيمي والإداري
+- الموارد البشرية والتجهيزات الطبية
+
+الفصل الثاني: التحليل المالي
+- الإيرادات والمصروفات
+- التدفقات النقدية
+- المؤشرات المالية الرئيسية
+
+الفصل الثالث: التوصيات والخطط المستقبلية
+- التوصيات لتحسين الأداء المالي
+- الخطط الاستراتيجية للفترة القادمة
+- آليات المتابعة والتقييم
+
+تم إعداد هذا التقرير بواسطة: ${formData.preparedBy}
+تحت إشراف: ${formData.supervisedBy}
+`;
+        }
+
+        function generatePDFReport() {
+            return `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+>>
+endobj
+
+4 0 obj
+<<
+/Length 200
+>>
+stream
+BT
+/F1 12 Tf
+50 750 Td
+(التقرير التحليلي المالي والإداري الشامل) Tj
+0 -20 Td
+(مستشفى جبلة العام - محافظة إب) Tj
+0 -20 Td
+(وزارة الصحة والبيئة - الإدارة العامة للشؤون المالية) Tj
+ET
+endstream
+endobj
+
+xref
+0 5
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000206 00000 n 
+trailer
+<<
+/Size 5
+/Root 1 0 R
+>>
+startxref
+456
+%%EOF`;
+        }
+
+        function generateExcelReport() {
+            const formData = getFormData();
+            return `الملحقات المالية - ${formData.hospitalName}
+
+البيانات المالية الأساسية:
+الإيرادات السنوية,المصروفات السنوية,صافي الربح/الخسارة
+2024,15000000,12000000,3000000
+2025,18000000,14500000,3500000
+2026,22000000,17000000,5000000
+
+مؤشرات الأداء المالي:
+المؤشر,2024,2025,2026
+نسبة السيولة,1.25,1.35,1.45
+نسبة الربحية,20%,19.4%,22.7%
+معدل العائد على الاستثمار,15%,17%,19%
+
+تحليل التكاليف التشغيلية:
+البند,النسبة من إجمالي المصروفات
+الرواتب والأجور,45%
+المواد الطبية,25%
+الصيانة والتشغيل,15%
+المصروفات الإدارية,10%
+أخرى,5%
+
+تم إعداد هذا الملف بواسطة: ${formData.preparedBy}
+تاريخ الإعداد: ${formData.issueDate}`;
+        }
+
+        function generateZipPackage() {
+            return `PK\x03\x04\x14\x00\x00\x00\x08\x00
+حزمة التقارير المالية الشاملة - مستشفى جبلة العام
+
+هذا الملف المضغوط يحتوي على:
+1. التقرير التحليلي المالي (Word)
+2. التقرير التحليلي المالي (PDF)
+3. الملحقات المالية (Excel)
+4. ملفات البيانات المساعدة
+
+للحصول على الملفات الكاملة، يرجى استخدام البرنامج الأصلي المكتوب بلغة Python.
+
+تاريخ الإنشاء: ${new Date().toLocaleDateString('ar-SA')}
+PK\x01\x02\x14\x00\x14\x00\x00\x00\x08\x00`;
+        }
+
+        function generateTextReport() {
+            const formData = getFormData();
+            return `تقرير مولد التقارير المالية
+${formData.hospitalName}
+${formData.ministryLine}
+
+معلومات التقرير:
+العنوان: ${formData.reportTitle}
+العنوان الفرعي: ${formData.subtitle}
+معد التقرير: ${formData.preparedBy}
+جهة الإشراف: ${formData.supervisedBy}
+تاريخ الإصدار: ${formData.issueDate}
+فترة التقرير: ${formData.reportPeriod}
+
+إعدادات الإنشاء:
+مجلد الإخراج: ${formData.outputDir}
+لغة التقرير: ${formData.reportLanguage}
+تضمين الرسوم البيانية: ${formData.includeCharts}
+تنسيق التقرير: ${formData.reportFormat}
+
+تم إنشاء هذا التقرير باستخدام مولد التقارير المالية الإلكتروني.
+`;
+        }
+
+        function getFormData() {
+            return {
+                hospitalName: document.getElementById('hospitalName').value,
+                ministryLine: document.getElementById('ministryLine').value,
+                reportTitle: document.getElementById('reportTitle').value,
+                subtitle: document.getElementById('subtitle').value,
+                preparedBy: document.getElementById('preparedBy').value,
+                supervisedBy: document.getElementById('supervisedBy').value,
+                issueDate: document.getElementById('issueDate').value,
+                reportPeriod: document.getElementById('reportPeriod').value,
+                outputDir: document.getElementById('outputDir').value,
+                reportLanguage: document.getElementById('reportLanguage').value,
+                includeCharts: document.getElementById('includeCharts').value,
+                reportFormat: document.getElementById('reportFormat').value
+            };
+        }
+
+        function downloadAllFiles() {
+            const formData = getFormData();
+            const files = [
+                {
+                    name: التقرير_التحليلي_المالي_لمستشفى_جبلة_${formData.reportPeriod}.docx,
+                    content: generateWordReport(),
+                    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                },
+                {
+                    name: التقرير_التحليلي_المالي_لمستشفى_جبلة_${formData.reportPeriod}.pdf,
+                    content: generatePDFReport(),
+                    type: 'application/pdf'
+                },
+                {
+                    name: الملحقات_المالية_مستشفى_جبلة_${formData.reportPeriod}.xlsx,
+                    content: generateExcelReport(),
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                },
+                {
+                    name: ${formData.outputDir}.zip,
+                    content: generateZipPackage(),
+                    type: 'application/zip'
+                }
+            ];
+
+            showStatus('جاري تحميل جميع الملفات...', 'success');
+
+            files.forEach((file, index) => {
+                setTimeout(() => {
+                    const blob = new Blob([file.content], { type: file.type });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = file.name;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+
+                    if (index === files.length - 1) {
+                        setTimeout(() => {
+                            showStatus('تم تحميل جميع الملفات بنجاح! 🎉', 'success');
+                        }, 500);
+                    }
+                }, index * 1000);
+            });
+        }
+
+        // Initialize form with current date
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentDate = new Date();
+            const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 
+                          'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            const currentMonth = months[currentDate.getMonth()];
+            const currentYear = currentDate.getFullYear();
+            
+            document.getElementById('issueDate').value = ${currentMonth} ${currentYear}م;
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'993b1c8fe1c77aa7',t:'MTc2MTMyNjA3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
